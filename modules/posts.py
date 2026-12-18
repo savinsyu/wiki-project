@@ -1,5 +1,6 @@
 from flask import Blueprint, redirect, url_for, render_template, request, flash
 from modules import connect
+from modules.auth import role_required
 
 posts_bp = Blueprint('posts', __name__)
 
@@ -9,17 +10,14 @@ PER_PAGE = 10
 @posts_bp.route("/")
 def posts():
     page = request.args.get('page', 1, type=int)
-    # Получаем выбранную категорию для фильтрации (если выбрана)
     category_filter = request.args.get('category_filter', type=int)
 
     conn = connect.get_db_connection()
     cursor = conn.cursor()
 
-    # 1. Сначала всегда получаем абсолютно все категории для выпадающего списка фильтра
     cursor.execute("SELECT id_category, category_name FROM post_categories")
     categories = cursor.fetchall()
 
-    # 2. Формируем динамический запрос подсчета количества записей с учетом фильтра
     count_query = "SELECT COUNT(*) FROM posts"
     query_params = []
 
@@ -40,7 +38,6 @@ def posts():
 
     offset = (page - 1) * PER_PAGE
 
-    # 3. Формируем основной SQL-запрос для вывода постов с учетом фильтрации
     main_query = """
         SELECT 
             p.*, 
@@ -54,7 +51,6 @@ def posts():
         main_query += " WHERE p.post_category_id = %s"
         main_params.append(category_filter)
 
-    # Добавляем сортировку и пагинацию
     main_query += " ORDER BY p.id_post DESC LIMIT %s OFFSET %s"
     main_params.extend([PER_PAGE, offset])
 
@@ -73,11 +69,12 @@ def posts():
         page=page,
         total_pages=total_pages,
         categories=categories,
-        current_category=category_filter  # Передаем, чтобы сохранить выбор в селекте
+        current_category=category_filter
     )
 
 
 @posts_bp.route("/add_post", methods=["GET", "POST"])
+@role_required('admin')
 def add_post():
     conn = connect.get_db_connection()
     cursor = conn.cursor()
@@ -85,10 +82,9 @@ def add_post():
     if request.method == "POST":
         add_post_name = request.form["post_name"]
         add_post_content = request.form["post_content"]
-        selected_category_id = request.form.get("category")  # Получаем ID категории
+        selected_category_id = request.form.get("category")
 
         if len(add_post_content) > 1 and len(add_post_name) > 10:
-            # ИСПРАВЛЕНО: добавлено поле post_category_id
             cursor.execute(
                 "INSERT INTO posts (post_content, post_name, post_category_id) VALUES (%s, %s, %s)",
                 (add_post_content, add_post_name, selected_category_id)
@@ -102,7 +98,6 @@ def add_post():
         else:
             flash('Ошибка сохранения записи, вы ввели мало символов!', category='danger')
 
-    # Получаем список категорий для выпадающего меню
     cursor.execute("SELECT id_category, category_name FROM post_categories")
     categories = cursor.fetchall()
 
@@ -117,11 +112,9 @@ def post(id_post):
     conn = connect.get_db_connection()
     cursor = conn.cursor()
 
-    # Сначала получаем все категории для сопоставления ID -> Имя в шаблоне
     cursor.execute("SELECT id_category, category_name FROM post_categories")
     categories = cursor.fetchall()
 
-    # Получаем сам пост
     cursor.execute("SELECT * FROM posts WHERE id_post = %s", (id_post,))
     cli_view = cursor.fetchone()
 
@@ -132,6 +125,7 @@ def post(id_post):
 
 
 @posts_bp.route("/delete/<int:id_post>/", methods=("POST",))
+@role_required('admin')
 def delete_post(id_post):
     conn = connect.get_db_connection()
     cursor = conn.cursor()
@@ -144,6 +138,7 @@ def delete_post(id_post):
 
 
 @posts_bp.route("/edit/<int:id_post>/", methods=("GET", "POST"))
+@role_required('admin')
 def edit_post(id_post):
     conn = connect.get_db_connection()
     cursor = conn.cursor()
@@ -151,10 +146,9 @@ def edit_post(id_post):
     if request.method == "POST":
         edit_post_content = request.form["post_content"]
         edit_post_name = request.form["post_name"]
-        selected_category_id = int(request.form['category'])  # Извлекаем ID из формы
+        selected_category_id = int(request.form['category'])
 
         if len(edit_post_content) > 1 and len(edit_post_name) > 10:
-            # ИСПРАВЛЕНО: Изменено с category_id на post_category_id
             cursor.execute(
                 """
                 UPDATE posts 
@@ -179,7 +173,6 @@ def edit_post(id_post):
         else:
             flash('Ошибка сохранения записи, вы ввели мало символов!', category='danger')
 
-    # Данные для GET-запроса (отображение формы редактирования)
     cursor.execute("SELECT id_category, category_name FROM post_categories")
     categories = cursor.fetchall()
 

@@ -22,8 +22,15 @@
     </div>
 
     <form class="d-flex" action="/search" method="post" role="search">
-      <input class="form-control me-2 mr-2" type="text" placeholder="Поиск" aria-label="Search" name="search_term" id="search_term" required>
+      <input class="form-control me-2 mr-2" type="text" placeholder="Поиск" aria-label="Search" name="search_term"
+        id="search_term" required>
       <button class="btn btn-outline-light" type="submit">Искать</button>
+      {% if current_user.is_authenticated %}
+      <span class="navbar-text text-white me-2">{{ current_user.username }} ({{ current_user.role }})</span>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm me-2 mr-2">Выйти</a>
+      {% else %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm me-2 mr-2">Войти</a>
+      {% endif %}
     </form>
   </div>
 </nav>
