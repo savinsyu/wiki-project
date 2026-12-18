@@ -1,5 +1,6 @@
 from flask import Blueprint, redirect, url_for, render_template, request, flash
 from modules import connect
+from modules.auth import role_required
 
 categories_bp = Blueprint('categories', __name__)
 
@@ -9,7 +10,6 @@ def list_categories():
     conn = connect.get_db_connection()
     cursor = conn.cursor()
 
-    # Получаем категории и считаем количество постов в каждой из них
     cursor.execute("""
         SELECT 
             c.id_category, 
@@ -29,6 +29,7 @@ def list_categories():
 
 
 @categories_bp.route("/categories/add", methods=["GET", "POST"])
+@role_required('admin')
 def add_category():
     if request.method == "POST":
         cat_name = request.form["category_name"].strip()
@@ -37,11 +38,14 @@ def add_category():
             conn = connect.get_db_connection()
             cursor = conn.cursor()
             try:
-                cursor.execute("INSERT INTO post_categories (category_name) VALUES (%s)", (cat_name,))
+                cursor.execute(
+                    "INSERT INTO post_categories (category_name) VALUES (%s)",
+                    (cat_name,),
+                )
                 conn.commit()
                 flash('Категория успешно добавлена!', category='success')
                 return redirect(url_for("categories.list_categories"))
-            except Exception as e:
+            except Exception:
                 flash('Ошибка: возможно, такая категория уже существует.', category='danger')
             finally:
                 cursor.close()
@@ -53,6 +57,7 @@ def add_category():
 
 
 @categories_bp.route("/categories/edit/<int:id_category>", methods=["GET", "POST"])
+@role_required('admin')
 def edit_category(id_category):
     conn = connect.get_db_connection()
     cursor = conn.cursor()
@@ -63,7 +68,7 @@ def edit_category(id_category):
         if len(cat_name) >= 2:
             cursor.execute(
                 "UPDATE post_categories SET category_name = %s WHERE id_category = %s",
-                (cat_name, id_category)
+                (cat_name, id_category),
             )
             conn.commit()
             cursor.close()
@@ -73,7 +78,10 @@ def edit_category(id_category):
         else:
             flash('Название слишком короткое!', category='danger')
 
-    cursor.execute("SELECT * FROM post_categories WHERE id_category = %s", (id_category,))
+    cursor.execute(
+        "SELECT * FROM post_categories WHERE id_category = %s",
+        (id_category,),
+    )
     category_view = cursor.fetchone()
     cursor.close()
     conn.close()
@@ -82,20 +90,28 @@ def edit_category(id_category):
 
 
 @categories_bp.route("/categories/delete/<int:id_category>", methods=["POST"])
+@role_required('admin')
 def delete_category(id_category):
     conn = connect.get_db_connection()
     cursor = conn.cursor()
 
-    # Проверяем, есть ли посты в этой категории перед удалением
-    cursor.execute("SELECT COUNT(*) FROM posts WHERE post_category_id = %s", (id_category,))
+    cursor.execute(
+        "SELECT COUNT(*) FROM posts WHERE post_category_id = %s",
+        (id_category,),
+    )
     count_row = cursor.fetchone()
     posts_in_cat = int(list(count_row.values())[0]) if isinstance(count_row, dict) else int(count_row[0])
 
     if posts_in_cat > 0:
-        flash(f'Нельзя удалить категорию! К ней привязано постов: {posts_in_cat}. Сначала переназначьте их.',
-              category='danger')
+        flash(
+            f'Нельзя удалить категорию! К ней привязано постов: {posts_in_cat}. Сначала переназначьте их.',
+            category='danger',
+        )
     else:
-        cursor.execute("DELETE FROM post_categories WHERE id_category = %s", (id_category,))
+        cursor.execute(
+            "DELETE FROM post_categories WHERE id_category = %s",
+            (id_category,),
+        )
         conn.commit()
         flash('Категория успешно удалена!', category='success')
 

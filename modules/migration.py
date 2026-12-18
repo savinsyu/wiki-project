@@ -39,6 +39,18 @@ CREATE TABLE IF NOT EXISTS `posts` (
 ) ENGINE=InnoDB AUTO_INCREMENT=184 DEFAULT CHARSET=utf8mb4 COLLATE={DB_COLLATE};
 """
 
+TABLES['users'] = f"""
+CREATE TABLE IF NOT EXISTS `users` (
+  `id_user` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(80) NOT NULL,
+  `password_hash` varchar(256) NOT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'user',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_user`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE={DB_COLLATE};
+"""
+
 def create_database(cursor):
     try:
         # Добавлен оператор IF NOT EXISTS для безопасного создания базы данных

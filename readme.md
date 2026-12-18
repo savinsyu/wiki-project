@@ -53,7 +53,9 @@ cd wiki-project/
 Открываем консоль и вводим последовательно команды выполняя описанные шаги:
 
 ```
+sudo apt update
 sudo apt install mysql-server
+sudo apt install python3-venv python3-pip
 ```
 
 ```
