@@ -1,0 +1,7 @@
+venv/
+.git/
+__pycache__/
+*.log
+*.sql
+first_run.ps1
+start.ps1
