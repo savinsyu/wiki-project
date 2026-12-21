@@ -4,7 +4,7 @@
 {% block content %}
 <div class="container mt-4">
     <div class="card mb-3">
-        <div class="card-header bg-dark text-white font-weight-bold">
+        <div class="card-header bg-dark text-white fw-bold">
             Детали записи
         </div>
         <div class="card-body">
@@ -18,7 +18,7 @@
 
             <div class="row">
                 <div class="col-md-12 mb-3">
-                    <h6 class="text-muted font-weight-bold mb-1">Категория</h6>
+                    <h6 class="text-muted fw-bold mb-1">Категория</h6>
                     <div class="p-2 bg-light rounded">
                         {# ИСПРАВЛЕНО: post_category_id вместо category_id #}
                         {% set current_cat_id = current_view['post_category_id'] if current_view is mapping else current_view[3] %}
@@ -36,7 +36,7 @@
 
                 {% for field in fields %}
                 <div class="{{ field.class }} mb-3">
-                    <h6 class="text-muted font-weight-bold mb-1">{{ field.title }}</h6>
+                    <h6 class="text-muted fw-bold mb-1">{{ field.title }}</h6>
                     <div class="p-2 bg-light rounded text-break" style="white-space: pre-line;">
                         {{ field.value }}
                     </div>
@@ -47,7 +47,7 @@
     </div>
 
     <div class="card mb-3">
-        <div class="card-header bg-dark text-white font-weight-bold">
+        <div class="card-header bg-dark text-white fw-bold">
             Операции
         </div>
         <div class="card-body p-2 d-flex gap-2 flex-wrap align-items-center">

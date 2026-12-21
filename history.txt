@@ -1,0 +1,668 @@
+    1  sudo -i
+    2  ls
+    3  sudo -i
+    4  ls
+    5  pwd
+    6  sudo apt update && sudo apt install -y curl
+    7  curl -sfL https://get.k3s.io | sh -
+    8  sudo systemctl status k3s
+    9  sudo k3s kubectl get nodes
+   10  ls
+   11  clear
+   12  ls
+   13  pwd
+   14  git clone https://github.com/savinsyu/wiki-project.git
+   15  ls
+   16  cd wiki-project/
+   17  ls
+   18  cat readme.md 
+   19  sudo apt install mysql-server
+   20  sudo su
+   21  ls
+   22  cd wiki-project/
+   23  xit
+   24  exit
+   25  ls
+   26  cd wiki-project/
+   27  ls
+   28  git status
+   29  ls
+   30  cat readme.md 
+   31  chmod +x *.sh
+   32  ls
+   33  ./ubuntu_first_install_app.sh 
+   34  cat readme.md 
+   35  sudo apt update
+   36  sudo apt install mysql-server
+   37  sudo apt install python3-venv python3-pip
+   38  ./ubuntu_first_install_app.sh 
+   39  ./ubuntu_mysql_reset_pass.sh
+   40  ./ubuntu_first_install_app.sh 
+   41  ./ubuntu_mysql_reset_pass.sh
+   42  ./ubuntu_first_install_app.sh 
+   43  history 
+   44  ps
+   45  cd wiki-project/
+   46  ./ubuntu_start_app.sh
+   47  ps
+   48  cd wiki-project/
+   49  ls
+   50  cat ubuntu_start_app.sh 
+   51  ./ubuntu_start_app.sh 
+   52  sudo systemctl status k3s
+   53  k3s kubectl get nodes
+   54  sudo k3s kubectl get nodes
+   55  cd -p ~/.kube
+   56  cd  ~/.kube
+   57  cd ~/.kube
+   58  kubectl get pods
+   59  sudo kubectl get pods
+   60  ls
+   61  cd wiki-project/
+   62  ls
+   63  free -h
+   64  df -h /var/lib/rancher
+   65  cd ..
+   66  kubectl apply -f gitlab.yaml
+   67  sudo kubectl apply -f gitlab.yaml
+   68  kubectl get pods -n gitlab -w
+   69  sudo kubectl get pods -n gitlab -w
+   70  sudo kubectl logs -n gitlab -l app=gitlab -f
+   71  sudo kubectl get pods -n gitlab -w
+   72  kubectl get pods -n gitlab
+   73  sudo kubectl get pods -n gitlab
+   74  kubectl describe pod -n gitlab -l app=gitlab | tail -n 20
+   75  sudo kubectl describe pod -n gitlab -l app=gitlab | tail -n 20
+   76  free -h
+   77  uptime
+   78  df -h
+   79  sudo kubectl delete deployment gitlab -n gitlab
+   80  sudo kubectl delete service gitlab -n gitlab
+   81  sudo kubectl delete pvc --all -n gitlab
+   82  sudo kubectl delete namespace gitlab
+   83  sudo kubectl get pods -n gitlab
+   84  sudo kubectl get pods
+   85  cat /home/user1/.ssh/authorized_keys
+   86  ls
+   87  mkdir -p /home/user1/.ssh
+   88  chmod 700 /home/user1/.ssh
+   89  echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL0DJ6D4/JD5Hn+Usd+xj65zQrEMZ4O6ZFQQ5emxNxtG vital@LAPTOP-AGF1OVLG" >> /home/user1/.ssh/authorized_keys
+   90  chmod 600 /home/user1/.ssh/authorized_keys
+   91  chown -R user1:user1 /home/user1/.ssh
+   92  history 
+   93  lshw -class system
+   94  sudo lshw -class system
+   95  free 
+   96  systemctl list-units --type=service --state=running
+   97  ps aux --sort=-%mem | head -n 20
+   98  sudo ps aux --sort=-%mem | head -n 20
+   99  docker ps
+  100  ды
+  101  ls
+  102  rm gitlab.yaml 
+  103  ls
+  104  sudo /usr/local/bin/k3s-uninstall.sh
+  105  systemctl status k3s k3s-agent
+  106  sudo apt remove --purge kubuntu-desktop kde-plasma-desktop
+  107  sudo apt autoremove
+  108  sudo apt clean
+  109  dpkg -l | grep -E "gnome|kde|xfce|mate|lxqt|plasma|ubuntu-desktop"
+  110  reboot
+  111  sudo reboot
+  112  apt list --upgradable
+  113  clear
+  114  ls
+  115  cd snap/
+  116  ls
+  117  cd ..
+  118  ls
+  119  history 
+  120  sudo ps
+  121  ss -tlnp | grep 8000
+  122  # ожидаем: 0.0.0.0:8000
+  123  sudo ss -tlnp | grep 8000
+  124  ss -tlnp | grep 8000
+  125  sudo ufw allow 8000/tcp
+  126  sudo ufw reload
+  127  cd wiki-project/
+  128  ./ubuntu_start_app.sh 
+  129  sudo ufw status
+  130  ps
+  131  ./ubuntu_start_app.sh &&
+  132  ./ubuntu_start_app.sh &
+  133  ды
+  134  sudo ps
+  135  sudo 
+  136  ps 
+  137  kill 30109
+  138  kill 30113
+  139  ps
+  140  sudo kill 30113
+  141  ps
+  142  kill 30109
+  143  ls
+  144  ps
+  145  kill -9 30109 30113
+  146  ps
+  147  ls
+  148  ps
+  149  ./ubuntu_start_app.sh &
+  150  ls
+  151  ps
+  152  kill -9 33642 33646
+  153  ./ubuntu_start_app.sh &
+  154  ps
+  155  kill 34289
+  156  ps aux | grep python
+  157  ps 
+  158  ./ubuntu_start_app.sh &
+  159  ls
+  160  ./ubuntu_first_install_app.sh 
+  161  systemctl status mysql
+  162  sudo mkdir -p /var/run/mysqld
+  163  sudo chown mysql:mysql /var/run/mysqld
+  164  sudo chmod 755 /var/run/mysqld
+  165  sudo systemctl start mysql
+  166  sudo tail -50 /var/log/mysql/error.log
+  167  sudo mkdir -p /var/lib/mysql-files
+  168  sudo chown mysql:mysql /var/lib/mysql-files
+  169  sudo chmod 750 /var/lib/mysql-files
+  170  sudo systemctl start mysql
+  171  sudo systemctl status mysql
+  172  ./ubuntu_start_app.sh &
+  173  ды
+  174  ps
+  175  ls
+  176  ps
+  177  mysql -u root -p < dump.sql
+  178  mysql -u root -p
+  179  mysql -u root -p wiki-project < dump.sql
+  180  ls
+  181  ./venv/bin/python modules/migration.py
+  182  ps
+  183  kill -9 35752
+  184  ls
+  185  ./ubuntu_start_app.sh 
+  186  ls
+  187  ps
+  188  ./ubuntu_start_app.sh 
+  189  ./ubuntu_first_install_app.sh 
+  190  ps
+  191  kill -9 58716
+  192  ./ubuntu_start_app.sh 
+  193  ./ubuntu_start_app.sh &
+  194  ls
+  195  ps
+  196  ./venv/bin/python - <<'EOF'
+  197  from werkzeug.security import generate_password_hash
+  198  from modules.connect import get_db_connection
+  199  conn = get_db_connection()
+  200  cursor = conn.cursor()
+  201  cursor.execute(
+  202      "INSERT INTO users (username, password_hash, role) VALUES (%s, %s, %s)",
+  203      ('admin', generate_password_hash('admin123'), 'admin')
+  204  )
+  205  conn.commit()
+  206  cursor.close()
+  207  conn.close()
+  208  print("Администратор создан: admin / admin123")
+  209  EOF
+  210  ps
+  211  ./ubuntu_start_app.sh &
+  212  cd wiki-project/
+  213  ps
+  214  ./ubuntu_start_app.sh &
+  215  ps
+  216  cat ubuntu_kill_python.sh 
+  217  mv ubuntu_commit_app.sh commit.sh
+  218  mv ubuntu_first_install_app.sh first_install.sh
+  219  ls
+  220  mv ubuntu_kill_python.sh kill_python.sh
+  221  ls
+  222  ls *.sh
+  223  cat ubuntu_mysql_reset_pass.sh 
+  224  ls
+  225  mv ubuntu_mysql_reset_pass.sh mysql_reset_pass.sh
+  226  mv ubuntu_start_app.sh start_app.sh
+  227  ls
+  228  ls *.sh
+  229  ls
+  230  ps
+  231  history 
+  232  cd
+  233  cd ~/.ssh/
+  234  ls
+  235  cat authorized_keys 
+  236  nano authorized_keys 
+  237  history 
+  238  source /home/user/wiki-project/venv/bin/activate
+  239  pip list | grep -i mysql
+  240  cd 
+  241  cd wiki-project/
+  242  ls
+  243  ./kill_python.sh 
+  244  ./start_app.sh 
+  245  ps
+  246  ./start_app.sh 
+  247  ls
+  248  ps
+  249  ./start_app.sh &
+  250  ls
+  251  ps
+  252  history 
+  253  ps
+  254  ./kill_python.sh 
+  255  ./start_app.sh 
+  256  ps
+  257  ./start_app.sh &
+  258  ls
+  259  python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+  260  ls
+  261  ps
+  262  ./kill_python.sh 
+  263  ./start_app.sh 
+  264  ./start_app.sh &
+  265  history 
+  266  mysql -u root -p 
+  267  зы
+  268  ps
+  269  ./kill_python.sh 
+  270  ./start_app.sh &
+  271  ls
+  272  pip install python-dotenv
+  273  source venv/bin/activate
+  274  pip install python-dotenv
+  275  python -c "import secrets; print(secrets.token_urlsafe(48))"
+  276  ps
+  277  ./kill_python.sh 
+  278  ./start_app.sh &
+  279  ps
+  280  ./kill_python.sh 
+  281  ./start_app.sh &
+  282  ps
+  283  ./kill_python.sh 
+  284  deactivate 
+  285  ./start_app.sh &
+  286  unset SECRET_KEY
+  287  echo $SECRET_KEY
+  288  ./kill_python.sh 
+  289  ./start_app.sh &
+  290  exit
+  291  history 
+  292  ps
+  293  cd wiki-project/
+  294  ls
+  295  ./start_app.sh 
+  296  ps
+  297  sudo ps
+  298  ps
+  299  history 
+  300  source venv/bin/activate
+  301  ps
+  302  exit
+  303  ps
+  304  сd wiki-project/
+  305  ls
+  306  cd wiki-project/
+  307  ./kill_python.sh 
+  308  ./start_app.sh &
+  309  echo $SECRET_KEY
+  310  ps
+  311  ./kill_python.sh 
+  312  ./start_app.sh &
+  313  ls
+  314  echo $SECRET_KEY
+  315  ps
+  316  ./kill_python.sh 
+  317  ps
+  318  ./start_app.sh &
+  319  ls
+  320  ps
+  321  ./kill_python.sh 
+  322  ./start_app.sh &
+  323  ps
+  324  ./start_app.sh &
+  325  ps
+  326  ./kill_python.sh 
+  327  ./start_app.sh &
+  328  ls
+  329  ls .env 
+  330  cat .env 
+  331  ps
+  332  ls
+  333  cd wiki-project/
+  334  git 
+  335  ps
+  336  ./start_app.sh &
+  337  ps
+  338  ./kill_python.sh 
+  339  ./start_app.sh &
+  340  ps
+  341  exit
+  342  ls
+  343  cd wiki-project/
+  344  ps
+  345  git -c
+  346  git config --global user.name "savinsyu"
+  347  git config --global user.email "vital_and_mortal@mail.ru"
+  348  cd
+  349  cd .ssh/
+  350  ls
+  351  ssh-keygen -t ed25519 -C "vital_and_mortal@mail.ru"
+  352  cat ~/.ssh/id_ed25519.pub
+  353  ssh -T git@github.com
+  354  cd
+  355  cd wiki-project/
+  356  ls
+  357  git init
+  358  git add .
+  359  git commit -m "first commit"
+  360  git branch -M main
+  361  git remote add origin git@github.com:savinsy/wiki-project.git
+  362  git status
+  363  git push -u origin main
+  364  git push
+  365  git status
+  366  git push
+  367  cd wiki-project/
+  368  ls
+  369  git status
+  370  git push
+  371  git push -u origin main
+  372  git status
+  373  docker ps
+  374  sudo apt update 
+  375  sudo apt install docker
+  376  sudo apt update && sudo apt upgrade -y
+  377  sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
+  378  sudo install -m 0755 -d /etc/apt/keyrings
+  379  sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  380  sudo chmod a+r /etc/apt/keyrings/docker.asc
+  381  sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+  382  Types: deb
+  383  URIs: https://download.docker.com/linux/ubuntu
+  384  Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+  385  Components: stable
+  386  Architectures: $(dpkg --print-architecture)
+  387  Signed-By: /etc/apt/keyrings/docker.asc
+  388  EOF
+  389  sudo apt update
+  390  sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  391  sudo systemctl enable --now docker
+  392  sudo systemctl status docker
+  393  cd wiki-project/
+  394  ls -la
+  395  python -c
+  396  python -v
+  397  python3 -v
+  398  python3 -version
+  399  python3 --c
+  400  python3 --v
+  401  python3 -v
+  402  git add .
+  403  git commit -m "Docker add"
+  404  git push
+  405  docker build -t wiki-app .
+  406  sudo docker build -t wiki-app .
+  407  docker run -d --name wiki-app   --env-file .env   -p 8000:8000   --restart unless-stopped   wiki-app
+  408  sudo docker run -d --name wiki-app   --env-file .env   -p 8000:8000   --restart unless-stopped   wiki-app
+  409  curl -I http://localhost:8000
+  410  sudo ufw allow 8000/tcp
+  411  docker ps
+  412  sudo docker ps
+  413  docker logs --tail 50 wiki-app
+  414  sudo docker logs --tail 50 wiki-app
+  415  sudo docker build -t wiki-app .
+  416  docker rm -f wiki-app
+  417  sudo docker rm -f wiki-app
+  418  sudo docker build -t wiki-app .
+  419  docker build -t wiki-app .
+  420  sudo docker build -t wiki-app .
+  421  ocker run -d --name wiki-app   --env-file .env   -p 8000:8000   --restart unless-stopped   wiki-app
+  422  sudo docker run -d --name wiki-app   --env-file .env   -p 8000:8000   --restart unless-stopped   wiki-app
+  423  sudo docker logs --tail 50 wiki-app
+  424  cd wiki-project/
+  425  docker rm -f wiki-app
+  426  sudo docker rm -f wiki-app
+  427  docker build -t wiki-app .
+  428  sudo docker build -t wiki-app .
+  429  sudo docker run -d --name wiki-app   --add-host=host.docker.internal:host-gateway   --env-file .env   -p 8000:8000   --restart unless-stopped   wiki-app
+  430  ls
+  431  history 
+  432  sudo history 
+  433  sudo -i
+  434  history 
+  435  docker logs -f wiki-app
+  436  sudo docker logs -f wiki-app
+  437  sudo ufw status verbose
+  438  sudo ufw allow from 172.17.0.0/16 to any port 3306 proto tcp
+  439  sudo ufw reload
+  440  sudo ss -tlnp | grep 3306
+  441  docker logs -f wiki-app
+  442  sudo docker logs -f wiki-app
+  443  docker restart wiki-app
+  444  sudo docker restart wiki-app
+  445  sudo docker logs -f wiki-app
+  446  sudo ss -tlnp | grep 3306
+  447  sudo nano /etc/mysql/my.cnf
+  448  sudo nano /etc/mysql/conf.d/
+  449  ls
+  450  cd /etc/mysql/mysql.conf.d
+  451  ls
+  452  nano mysql.cnf 
+  453  ls
+  454  sudo nano mysqld.cnf 
+  455  sudo systemctl restart mysql
+  456  sudo ss -tlnp | grep 3306
+  457  sudo docker exec wiki-app python -c "import socket; s=socket.socket(); s.settimeout(5); s.connect(('host.docker.internal', 3306)); print('OK')"
+  458  sudo docker restart wiki-app
+  459  sudo docker logs -f wiki-app
+  460  sudo mysql
+  461  cd
+  462  sudo mysql
+  463  sudo docker exec wiki-app env | grep DB_
+  464  sudo docker restart wiki-app
+  465  sudo docker rm -f wiki-app
+  466  history 
+  467  sudo docker build -t wiki-app .
+  468  cd wiki-project/
+  469  sudo docker build -t wiki-app .
+  470  sudo docker run -d --name wiki-app   --add-host=host.docker.internal:host-gateway   --env-file .env   -p 8000:8000   --restart unless-stopped   wiki-app
+  471  sudo docker logs -f wiki-app
+  472  docker rm -f wiki-app
+  473  sudo docker rm -f wiki-app
+  474  sudo docker run -d --name wiki-app   --network host   --env-file .env   --restart unless-stopped   wiki-app
+  475  sudo docker logs -f wiki-app
+  476  sudo mysql
+  477  sudo systemctl stop mysql
+  478  sudo mysqld_safe --skip-grant-tables --skip-networking &
+  479  123
+  480  mysql -u root
+  481  sudo mkdir -p /var/run/mysqld
+  482  sudo chown mysql:mysql /var/run/mysqld
+  483  sudo chmod 755 /var/run/mysqld
+  484  sudo mysqld_safe --skip-grant-tables --skip-networking &
+  485  mysql -u root
+  486  sudo killall mysqld
+  487  sudo systemctl start mysql
+  488  sudo systemctl status mysql
+  489  mysql -u root -p
+  490  sudo mysql -u root -p
+  491  cd wiki-project/
+  492  ls
+  493  git status
+  494  history 
+  495  ls
+  496  ./start_app.sh 
+  497  sudo docker stop wiki-app
+  498  sudo docker start wiki-app
+  499  sudo docker stop wiki-app
+  500  ./start_app.sh 
+  501  ps
+  502  ./start_app.sh 
+  503  ps
+  504  sudo docker start wiki-app
+  505  sudo docker logs -f wiki-app
+  506  mysql -u root -p
+  507  sudo systemctl stop mysql
+  508  sudo mkdir -p /var/run/mysqld
+  509  sudo chown mysql:mysql /var/run/mysqld
+  510  sudo chmod 755 /var/run/mysqld
+  511  sudo mysqld_safe --skip-grant-tables --skip-networking &
+  512  ls
+  513  ps aux | grep mysqld
+  514  mysql -u root
+  515  sudo killall mysqld
+  516  sudo systemctl start mysql
+  517  sudo systemctl status mysql 
+  518  mysql -u root -p
+  519  docker rm -f wiki-app
+  520  docker run -d --name wiki-app   --network host   --env-file .env   --restart unless-stopped   wiki-app
+  521  sudo docker run -d --name wiki-app   --network host   --env-file .env   --restart unless-stopped   wiki-app
+  522  docker rm -f wiki-app
+  523  sudo docker rm -f wiki-app
+  524  docker run -d --name wiki-app   --network host   --env-file .env   --restart unless-stopped   wiki-app
+  525  sudo docker run -d --name wiki-app   --network host   --env-file .env   --restart unless-stopped   wiki-app
+  526  sudo docker logs -f wiki-app
+  527  cd wiki-project/
+  528  git status 
+  529  ps
+  530  do ps
+  531  docker ps
+  532  sudo docker ps
+  533  sudo docker logs -f wiki-app
+  534  ls
+  535  history grep | docker
+  536  history | grep docker
+  537  sudo docker stop wiki-app
+  538  sudo docker start wiki-app
+  539  history | grep docker
+  540  sudo docker ps
+  541  history 
+  542  sudo docker restart wiki-app
+  543  sudo docker logs -f wiki-app
+  544  ls
+  545  sudo docker stop wiki-app
+  546  cd wiki-project/
+  547  sudo docker run --rm -p 8000:8000   -e FLASK_ENV=production   -e SECRET_KEY="<сгенерированный один раз ключ>"   -e RATELIMIT_STORAGE_URI="redis://redis:6379"   myapp
+  548  sudo docker run --rm -p 8000:8000   -e FLASK_ENV=production   -e SECRET_KEY="<сгенерированный один раз ключ>"   -e RATELIMIT_STORAGE_URI="redis://redis:6379"   wiki-app
+  549  sudo docker stop wiki-app
+  550  python -c 'import secrets; print(secrets.token_hex(32))'
+  551  python3 -c 'import secrets; print(secrets.token_hex(32))'
+  552  history 
+  553  sudo docker run --rm -p 8000:8000   -e FLASK_ENV=production   -e SECRET_KEY="REDACTED_KEY_1"   -e RATELIMIT_STORAGE_URI="redis://redis:6379"   wiki-app
+  554  sudo docker stop wiki-app
+  555  sudo docker build -t wiki-app .
+  556  sudo docker run --rm -p 8000:8000   -e FLASK_ENV=production   -e SECRET_KEY="REDACTED_KEY_1"   -e RATELIMIT_STORAGE_URI="redis://redis:6379"   wiki-app
+  557  sudo docker ps
+  558  sudo ss -tulnp | grep 8000
+  559  sudo docker run -d   --name wiki-app   --restart unless-stopped   -p 8000:8000   --add-host host.docker.internal:host-gateway   -e FLASK_ENV=production   -e SECRET_KEY="REDACTED_KEY_1"   wiki-app
+  560  docker ps
+  561  sud docker ps
+  562  sudo docker ps
+  563  sudo docker run -d   --name wiki-app   --restart unless-stopped   -p 8000:8000   --add-host host.docker.internal:host-gateway   -e FLASK_ENV=production   -e SECRET_KEY="REDACTED_KEY_1"   wiki-app
+  564  sudo docker start wiki-app
+  565  sudo docker logs -f wiki-app
+  566  docker ps
+  567  sud docker ps
+  568  sudo docker ps
+  569  sudo ss -tulnp | grep 3306
+  570  sudo mysql -e "SELECT user, host, plugin FROM mysql.user;"
+  571  sudo mysql -u root -p
+  572  sudo docker rm -f wiki-app
+  573  sudo docker run -d   --name wiki-app   --restart unless-stopped   -p 8000:8000   --add-host host.docker.internal:host-gateway   -e FLASK_ENV=production   -e SECRET_KEY="REDACTED_KEY_1"   -e DB_HOST=host.docker.internal   -e DB_USER=wiki_user   -e DB_PASSWORD="dBo4=ZaP)D9op486"   -e DB_NAME=wiki-project   wiki-app
+  574  sudo docker exec -it wiki-app python -c "
+import pymysql, os
+conn = pymysql.connect(
+    host=os.environ['DB_HOST'], user=os.environ['DB_USER'],
+    password=os.environ['DB_PASSWORD'], database=os.environ['DB_NAME'],
+    port=int(os.environ.get('DB_PORT', 3306))
+)
+print('DB OK')
+conn.close()
+"
+  575  curl -i http://127.0.0.1:8000/categories
+  576  sudo docker logs -f wiki-app
+  577  sudo docker logs --tail 50 wiki-app
+  578  sudo docker build -t wiki-app .
+  579  sudo docker rm -f wiki-app
+  580  sudo docker logs -f wiki-app
+  581  sudo mkdir -p /etc/nginx/ssl
+  582  sudo openssl req -new -newkey rsa:2048 -nodes   -keyout /etc/nginx/ssl/wiki.key   -out /etc/nginx/ssl/wiki.csr   -subj "/CN=46.253.132.7"
+  583  sudo openssl x509 -req -days 365   -in /etc/nginx/ssl/wiki.csr   -signkey /etc/nginx/ssl/wiki.key   -out /etc/nginx/ssl/wiki.crt
+  584  sudo mkdir -p /etc/nginx/vhosts/
+  585  sudo nano /etc/nginx/vhosts/wiki.conf
+  586  nano /etc/nginx/nginx.conf
+  587  sudo nano /etc/nginx/nginx.conf
+  588  sudo nginx -t
+  589  sudo dnf install -y nginx
+  590  sudo apt install -y nginx
+  591  sudo systemctl enable nginx --now
+  592  sudo systemctl status nginx
+  593  sudo nginx -t
+  594  sudo docker build -t wiki-app .
+  595  sudo docker rm -f wiki-app
+  596  sudo docker run -d 	--name wiki-app 	--restart unless-stopped 	-p 8000:8000 	--add-host host.docker.internal:host-gateway 	-e FLASK_ENV=production 	-e SECRET_KEY="REDACTED_KEY_1" 	-e DB_HOST=host.docker.internal 	-e DB_USER=wiki_user 	-e DB_PASSWORD="dBo4=ZaP)D9op486" 	-e DB_NAME=wiki-project 	wiki-app
+  597  sudo nginx -t
+  598  grep -n "include.*vhosts" /etc/nginx/nginx.conf
+  599  sud grep -n "include.*vhosts" /etc/nginx/nginx.conf
+  600  sudo grep -n "include.*vhosts" /etc/nginx/nginx.conf
+  601  sudo nano /etc/nginx/nginx.conf
+  602  sudo nginx -t
+  603  sudo systemctl reload nginx
+  604  sudo nginx -T | grep -A 5 "wiki.conf"
+  605  sudo cat /etc/nginx/vhosts/wiki.conf
+  606  sudo ss -tulnp | grep nginx
+  607  curl -I http://127.0.0.1:8000/
+  608  curl -k -I https://46.253.132.7/
+  609  sudo tail -n 30 /var/log/nginx/error.log
+  610  sudo docker build -t wiki-app .
+  611  sudo docker rm -f wiki-app
+  612  sudo docker run -d 	--name wiki-app 	--restart unless-stopped 	-p 8000:8000 	--add-host host.docker.internal:host-gateway 	-e FLASK_ENV=production 	-e SECRET_KEY="REDACTED_KEY_1" 	-e DB_HOST=host.docker.internal 	-e DB_USER=wiki_user 	-e DB_PASSWORD="dBo4=ZaP)D9op486" 	-e DB_NAME=wiki-project 	wiki-app
+  613  sudo docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+  614  sudo docker rm -f wiki-app
+  615  sudo docker run -d   --name wiki-app   --restart unless-stopped   -p 127.0.0.1:8000:8000   --add-host host.docker.internal:host-gateway   -e FLASK_ENV=production   -e SECRET_KEY="REDACTED_KEY_1"   -e DB_HOST=host.docker.internal   -e DB_USER=wiki_user   -e DB_PASSWORD="dBo4=ZaP)D9op486"   -e DB_NAME=wiki-project   wiki-app	
+  616  curl -I http://127.0.0.1:8000/
+  617  curl -k -I https://46.253.132.7/
+  618  sudo tail -n 20 /var/log/nginx/error.log
+  619  curl -k https://46.253.132.7/
+  620  curl -k -I https://46.253.132.7/categories
+  621  sudo docker rm -f wiki-app
+  622  sudo docker logs -f wiki-app
+  623  sudo firewall-cmd --list-all
+  624  sudo dnf install -y firewalld
+  625  sudo apt install -y firewalld
+  626  sudo systemctl enable --now firewalld
+  627  sudo firewall-cmd --state
+  628  sudo firewall-cmd --list-ports
+  629  sudo firewall-cmd --permanent --add-service=http
+  630  sudo firewall-cmd --permanent --add-service=https
+  631  sudo firewall-cmd --reload
+  632  sudo firewall-cmd --list-all
+  633  sudo docker restert wiki-app
+  634  sudo docker restart wiki-app
+  635  curl -k -I https://46.253.132.7/categories
+  636  sudo iptables -L -n -v
+  637  sudo ufw allow 80/tcp
+  638  sudo ufw allow 443/tcp
+  639  sudo ufw reload
+  640  sudo ufw status verbose
+  641  sudo ss -tulnp | grep 443
+  642  history 
+  643  git status
+  644  git add .
+  645  git commit -m "Add 443 port and Nginx"
+  646  git push
+  647  history 
+  648  sudo docker build -t wiki-app .
+  649  sudo docker rm -f wiki-app
+  650  clear
+  651  history 
+  652  ~/.bash_history
+  653  sudo ~/.bash_history
+  654  cd ~/.bash_history
+  655  cat ~/.bash_history
+  656  docker cat ~/.bash_history
+  657  cat ~/.bash_history
+  658  history 
+  659  history > history.txt

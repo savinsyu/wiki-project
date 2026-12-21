@@ -7,7 +7,7 @@
 
     <form method="POST">
         <div class="card mb-3">
-            <div class="card-header bg-dark text-white font-weight-bold">Название</div>
+            <div class="card-header bg-dark text-white fw-bold">Название</div>
             <div class="card-body p-2">
                 <input type="text" name="post_name" class="form-control border-0"
                        value="{{ edit_post_view.post_name if edit_post_view is mapping else edit_post_view[2] }}"
@@ -16,7 +16,7 @@
         </div>
 
         <div class="card mb-3">
-            <div class="card-header bg-dark text-white font-weight-bold">Содержание</div>
+            <div class="card-header bg-dark text-white fw-bold">Содержание</div>
             <div class="card-body p-2">
                 <textarea name="post_content" class="form-control border-0" rows="5"
                           style="box-shadow: none; resize: vertical;" required>{{ edit_post_view.post_content if edit_post_view is mapping else edit_post_view[1] }}</textarea>
@@ -24,7 +24,7 @@
         </div>
 
         <div class="card mb-3">
-            <div class="card-header bg-dark text-white font-weight-bold">Категория</div>
+            <div class="card-header bg-dark text-white fw-bold">Категория</div>
             <div class="card-body p-2">
                 <select name="category" class="form-control border-0" style="box-shadow: none;" required>
                     {% set current_cat_id = edit_post_view.post_category_id if edit_post_view is mapping else edit_post_view[3] %}

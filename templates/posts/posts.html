@@ -5,9 +5,11 @@
 <div class="container mt-4">
     <!-- Блок: Заголовок и добавление -->
     <div class="card mb-3">
-        <div class="card-header bg-dark text-white font-weight-bold d-flex justify-content-between align-items-center flex-wrap">
-            <span>Управление постами</span>
-            <span>Посты (Всего записей: {{ posts_count }})</span>
+        <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <span>Управление постами</span>
+                <span class="text-white-50 small">Посты (Всего записей: {{ posts_count }})</span>
+            </div>
             {% if current_user.is_authenticated and current_user.role == 'admin' %}
             <a href="{{ url_for('posts.add_post') }}" class="btn btn-outline-light btn-sm">Добавить запись</a>
             {% endif %}
@@ -17,9 +19,11 @@
     <!-- Фильтрация по категориям -->
     <div class="card mb-3">
         <div class="card-body p-2 bg-light">
-            <form method="GET" action="{{ url_for('posts.posts') }}" class="form-inline m-0 d-flex align-items-center gap-2">
-                <label for="category_filter" class="mr-2 mb-0 font-weight-bold text-secondary text-sm">Фильтр по категориям:</label>
-                <select name="category_filter" id="category_filter" class="form-control form-control-sm border-secondary" style="max-width: 250px;" onchange="this.form.submit()">
+            <form method="GET" action="{{ url_for('posts.posts') }}" class="m-0 d-flex align-items-center gap-2 flex-wrap">
+                <label for="category_filter" class="me-2 mb-0 fw-bold text-secondary text-sm">Фильтр по категориям:</label>
+                <select name="category_filter" id="category_filter"
+                        class="form-control form-control-sm border-secondary"
+                        style="max-width: 250px;" onchange="this.form.submit()">
                     <option value="">Все категории</option>
                     {% for cat in categories %}
                         {% set cat_id = cat.id_category if cat is mapping else cat[0] %}
@@ -41,15 +45,25 @@
     <!-- Пагинация -->
     {% if total_pages > 1 %}
     <div class="card mb-3">
-        <div class="card-body p-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
+        <div class="card-body p-2 d-flex justify-content-center align-items-center flex-wrap gap-1 pagination-bar">
             {% if page > 1 %}
-                <a href="{{ url_for('posts.posts', page=page-1, category_filter=current_category) }}" class="btn btn-outline-secondary btn-sm">Предыдущая</a>
+                <a href="{{ url_for('posts.posts', page=page-1, category_filter=current_category) }}"
+                   class="btn btn-outline-secondary btn-sm">Предыдущая</a>
             {% endif %}
+
+            {% set window = 2 %}
             {% for p in range(1, total_pages + 1) %}
-                <a href="{{ url_for('posts.posts', page=p, category_filter=current_category) }}" class="btn {% if p == page %}btn-dark{% else %}btn-outline-secondary{% endif %} btn-sm">{{ p }}</a>
+                {% if p == 1 or p == total_pages or (p >= page - window and p <= page + window) %}
+                    <a href="{{ url_for('posts.posts', page=p, category_filter=current_category) }}"
+                       class="btn btn-sm {% if p == page %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ p }}</a>
+                {% elif p == page - window - 1 or p == page + window + 1 %}
+                    <span class="px-1 text-muted">…</span>
+                {% endif %}
             {% endfor %}
+
             {% if page < total_pages %}
-                <a href="{{ url_for('posts.posts', page=page+1, category_filter=current_category) }}" class="btn btn-outline-secondary btn-sm">Следующая</a>
+                <a href="{{ url_for('posts.posts', page=page+1, category_filter=current_category) }}"
+                   class="btn btn-outline-secondary btn-sm">Следующая</a>
             {% endif %}
         </div>
     </div>
@@ -58,29 +72,29 @@
     <!-- Таблица -->
     <div class="card mb-3">
         <div class="card-header bg-dark text-white p-0">
-            <div class="row m-0 font-weight-bold p-2 text-center text-md-left">
+            <div class="row m-0 fw-bold p-2 text-center text-md-start">
                 <div class="col-md-3">Название поста</div>
                 <div class="col-md-2">Категория</div>
                 <div class="col-md-4">Содержание поста</div>
-                <div class="col-md-3 text-md-right">Действия</div>
+                <div class="col-md-3 text-md-end">Действия</div>
             </div>
         </div>
         <div class="list-group list-group-flush">
             {% for item in posts_list %}
             <div class="list-group-item p-3">
                 <div class="row align-items-center">
-                    <div class="col-md-3 mb-2 mb-md-0 font-weight-bold">
+                    <div class="col-md-3 mb-2 mb-md-0 fw-bold">
                         {{ item.post_name if item is mapping else item[2] }}
                     </div>
                     <div class="col-md-2 mb-2 mb-md-0">
-                        <span class="badge badge-secondary py-1 px-2 text-wrap" style="font-size: 85%;">
+                        <span class="badge bg-secondary py-1 px-2 text-wrap" style="font-size: 85%;">
                             {{ (item.category_name if item is mapping else item[-1]) or 'Без категории' }}
                         </span>
                     </div>
                     <div class="col-md-4 text-muted text-truncate mb-3 mb-md-0">
                         {{ item.post_content if item is mapping else item[1] }}
                     </div>
-                    <div class="col-md-3 text-md-right">
+                    <div class="col-md-3 text-md-end">
                         {% set item_id = item.id_post if item is mapping else item[0] %}
                         <div class="d-flex justify-content-md-end gap-2 flex-wrap">
                             <a href="{{ url_for('posts.post', id_post=item_id) }}" class="btn btn-outline-secondary btn-sm">Посмотреть</a>

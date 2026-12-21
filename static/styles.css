@@ -2,7 +2,7 @@
 body {
   background-color: #f8f9fa;
   font-family: 'Segoe UI', Tahoma, sans-serif;
-  font-size: 16px;          /* было ~14px по умолчанию */
+  font-size: 16px;
   line-height: 1.6;
   color: #333;
 }
@@ -11,56 +11,90 @@ body {
 .navbar {
   margin-bottom: 30px;
   background-color: #212529;
-  padding: 12px 20px;
-  font-size: 16px;          /* увеличили с дефолта */
+  padding: 10px 20px;
+  font-size: 16px;
 }
 
-.navbar a {
-  color: #f0f0f0;           /* светлее для контраста */
-  text-decoration: none;
+.navbar .nav-link {
+  color: #f0f0f0;
   margin-right: 20px;
   transition: color 0.2s;
 }
 
-.navbar a:hover {
+.navbar .nav-link:hover {
   color: #fff;
   text-decoration: underline;
 }
 
-/* ===== Поиск ===== */
+.navbar a.btn {
+  margin-right: 0;
+  text-decoration: none;
+}
+
+.navbar .navbar-toggler {
+  padding: 0.25rem 0.75rem;
+}
+
+/* ===== Поиск в навбаре ===== */
+.navbar-search {
+  width: 220px;
+  height: 38px;
+  font-size: 15px;
+  padding: 6px 12px;
+}
+
+.navbar-btn {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 15px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.navbar-btn:hover {
+  opacity: 0.9;
+}
+
+.navbar-text {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+@media (max-width: 992px) {
+  .navbar-right {
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .navbar-search {
+    width: 160px;
+  }
+}
+
+/* ===== Формы ===== */
 .form-control {
   font-size: 15px;
   padding: 8px 14px;
 }
 
-.navbar button {
-  font-size: 15px;
-  padding: 8px 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.navbar button:hover {
-  opacity: 0.9;
-}
-
-/* ===== Карточка (объединили два правила) ===== */
+/* ===== Карточка ===== */
 .card {
   border: none;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  margin: 1rem;
+  margin: 1rem auto;
   border-radius: 8px;
   overflow: hidden;
-  max-width: 900px;         /* ограничение ширины */
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 900px;
 }
 
 .card-header {
   background-color: #212529;
   color: #fff;
-  font-size: 20px;          /* крупный заголовок */
+  font-size: 20px;
   font-weight: 600;
   padding: 14px 20px;
 }
@@ -71,7 +105,12 @@ body {
   background: #fff;
 }
 
-/* ===== Ссылки в тексте ===== */
+/* ===== Пагинация ===== */
+.pagination-bar .btn {
+  min-width: 36px;
+}
+
+/* ===== Ссылки ===== */
 a {
   color: #0d6efd;
   text-decoration: none;
