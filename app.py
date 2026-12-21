@@ -17,37 +17,56 @@ from modules.auth import auth_bp, login_manager
 sys.stdout.reconfigure(line_buffering=True)
 
 talisman = Talisman()
+# FIX: storage_uri из окружения, чтобы при workers > 1 не терять счётчики.
+# Для production задайте RATELIMIT_STORAGE_URI=redis://redis:6379
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=["200 per day", "50 per hour"],
-    storage_uri="memory://"
+    storage_uri=os.environ.get('RATELIMIT_STORAGE_URI', 'memory://'),
 )
 
 
 def create_app():
-    from dotenv import load_dotenv
-    load_dotenv()  # <-- первым делом
-    print('Файл .env загружен, SECRET_KEY:', repr(os.environ.get('SECRET_KEY')))
-                                                  
-    app = flask.Flask(__name__)
     env = os.environ.get('FLASK_ENV', 'production')
-    print('SECRET_KEY из окружения:', repr(os.environ.get('SECRET_KEY')))  # проверка
+    is_dev = env == 'development'
 
+    # FIX: .env загружаем только в development, в production — только env.
+    if is_dev:
+        from dotenv import load_dotenv
+        load_dotenv()
+
+    # FIX: SECRET_KEY обязателен в production, без fallback на случайный ключ.
+    # Раньше при отсутствии env ключ генерировался заново в каждом worker
+    # и при каждом рестарте — сессии инвалидировались.
+    secret_key = os.environ.get('SECRET_KEY')
+    if not secret_key:
+        if is_dev:
+            secret_key = secrets.token_urlsafe(32)
+        else:
+            raise RuntimeError('SECRET_KEY must be set in production')
+
+    app = flask.Flask(__name__)
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get('SECRET_KEY') or secrets.token_urlsafe(32),
+        SECRET_KEY=secret_key,
         ENV=env,
-        DEBUG=(env == 'development'),
+        DEBUG=is_dev,
         PORT=int(os.environ.get('PORT', 8000)),
     )
 
+    # FIX: Secure-флаги cookie и force_https включаются в production.
     app.config.update(
-    SESSION_COOKIE_SECURE=False,
-    REMEMBER_COOKIE_SECURE=False,
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE='Lax',
+        SESSION_COOKIE_SECURE=True,
+        REMEMBER_COOKIE_SECURE=True,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE='Lax',
     )
 
-    talisman.init_app(app, content_security_policy=None, force_https=False)
+    # FIX: ProxyFix — чтобы за Nginx/прокси Flask видел реальный IP клиента
+    # и корректный протокол (https). x_for=1 — доверяем одному уровню прокси.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+
+    talisman.init_app(app, content_security_policy=None, force_https=True)
     limiter.init_app(app)
 
     login_manager.init_app(app)
@@ -71,8 +90,10 @@ def create_app():
 
 app = create_app()
 
+
 if __name__ == "__main__":
+    # Только для локальной разработки. В Docker запускается Gunicorn: app:app
     PORT = int(os.environ.get('PORT', 8000))
-    is_debug = app.config['DEBUG'] or os.environ.get('FLASK_ENV') != 'production'
+    is_debug = app.config['DEBUG']
     print(f"Запуск сервера на 0.0.0.0:{PORT} (режим разработки: {is_debug})...")
     app.run(host='0.0.0.0', port=PORT, debug=is_debug)

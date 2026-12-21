@@ -1,19 +1,18 @@
+import os
 import pymysql
-import pymysql.cursors
 
-# Параметры подключения к MySQL
-# ВНИМАНИЕ: В production версии пароли и ключи БД
-# должны храниться в переменных окружения (os.environ), а не в коде.
+# Параметры подключения к MySQL — берутся из окружения (docker run --env-file .env)
 DB_CONFIG = {
-    'host': '127.0.0.1',
-    'port': 3306,
-    'user': 'root',
-    'password': 'dBo4=ZaP)D9op486',
-    'database': 'wiki-project',
+    'host': os.environ.get('DB_HOST', 'host.docker.internal'),
+    'port': int(os.environ.get('DB_PORT', 3306)),
+    'user': os.environ.get('DB_USER', 'root'),
+    'password': os.environ.get('DB_PASSWORD', ''),
+    'database': os.environ.get('DB_NAME', 'wiki-project'),
     'charset': 'utf8mb4',
     'cursorclass': pymysql.cursors.DictCursor,
-    'connect_timeout': 30
+    'connect_timeout': 30,
 }
+
 
 def get_db_connection():
     """
@@ -26,6 +25,7 @@ def get_db_connection():
     except pymysql.MySQLError as e:
         print(f"Критическая ошибка подключения к БД: {e}")
         raise
+
 
 def close_db_connection(conn):
     """
