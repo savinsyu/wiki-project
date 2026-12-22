@@ -22,16 +22,19 @@ Keep your notes organized and available from anywhere.
 - [Requirements](#requirements)
 - [Installation on Windows](#installation-on-windows)
 - [Installation on Ubuntu](#installation-on-ubuntu)
-- [Scripts Overview](#scripts-overview)
+- [Resetting the MySQL root password](#resetting-the-mysql-root-password)
+- [Useful commands](#useful-commands)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
 
 ### About
 
 This project is for everyone who needs a convenient wiki (notes) at hand.
-The app runs as a local or network-accessible web service: the first launch sets up a
-virtual environment, installs dependencies, applies database migrations and starts the
-server — all in one script.
+The app runs as a local or network-accessible web service.
+
+The repository **does not contain ready-made launch scripts** — all setup and
+launch steps are described below as plain commands. Run them one by one and
+the app will be up and running.
 
 ### Tech Stack
 
@@ -51,10 +54,6 @@ wiki-project/
 ├── modules/
 │   ├── connect.py          # Database connection settings
 │   └── migration.py        # Database migration script
-├── first_install.sh        # First-time install & launch (Ubuntu)
-├── start_app.sh            # Regular launch (Ubuntu)
-├── mysql_reset_pass.sh     # MySQL root password reset (Ubuntu)
-├── kill_python.sh          # Stop all Python processes
 └── app.log                 # Application log (created at runtime)
 ```
 
@@ -77,19 +76,29 @@ cd wiki-project/
 
 3. Set your MySQL password in `modules/connect.py` and `modules/migration.py`
    (replace the `'password'` placeholder).
-4. Run the first-time setup script:
+4. Create the virtual environment and install dependencies:
 
 ```powershell
-.\first_run.ps1
+python -m venv venv
+.\venv\Scripts\python -m pip install --upgrade pip
+.\venv\Scripts\pip install -r requirements.txt
 ```
 
-5. Done — the app opens in your browser and is ready to use.
-
-For subsequent launches, use:
+5. Apply database migrations:
 
 ```powershell
-.\start.ps1
+.\venv\Scripts\python modules\migration.py
 ```
+
+6. Start the app in production mode:
+
+```powershell
+$env:PORT = 8000
+$env:FLASK_ENV = "production"
+.\venv\Scripts\python app.py
+```
+
+7. Done — the app is available at `http://127.0.0.1:8000/`.
 
 ### Installation on Ubuntu
 
@@ -107,56 +116,151 @@ git clone https://github.com/savinsyu/wiki-project.git
 cd wiki-project/
 ```
 
-3. Make the scripts executable:
+3. Create the virtual environment and install dependencies:
 
 ```bash
-chmod +x *.sh
+python3 -m venv venv
+./venv/bin/python -m pip install --upgrade pip
+./venv/bin/pip install -r requirements.txt
 ```
 
-4. Reset the MySQL root password:
+4. Apply database migrations:
 
 ```bash
-./mysql_reset_pass.sh
+./venv/bin/python modules/migration.py
 ```
 
 5. Set your MySQL password in `modules/connect.py` and `modules/migration.py`
    (replace the `'password'` placeholder).
 
-6. Run the first-time installation:
+6. Start the app (production mode, port 8000):
 
 ```bash
-./first_install.sh
+export PYTHONIOENCODING=utf-8
+export PYTHONUNBUFFERED=1
+export PORT=8000
+export FLASK_ENV=production
+./venv/bin/python -u app.py > app.log 2>&1 &
 ```
 
-The script creates the virtual environment, installs dependencies, runs database
-migrations and starts the app. When the server is up, it prints the local and
-public links to the console.
-
-For subsequent launches, use:
+7. Make sure the port is listening and the process is alive:
 
 ```bash
-./start_app.sh
+ss -tln | grep 8000
+tail -20 app.log
 ```
 
-### Scripts Overview
+8. Done — the app is available at `http://127.0.0.1:8000/`
+   (from other devices: `http://<your-server-ip>:8000/`).
 
-| Script                 | Purpose                                                                 |
-|------------------------|-------------------------------------------------------------------------|
-| `first_install.sh`     | Creates `venv`, installs dependencies, runs migrations, starts the app |
-| `start_app.sh`         | Starts the app in production mode on port **8000**                     |
-| `mysql_reset_pass.sh`  | Safely resets the MySQL root password (asks for it twice)              |
-| `kill_python.sh`       | Stops all running Python processes                                     |
+### Resetting the MySQL root password
 
-> ⚠️ **Note:** `kill_python.sh` terminates **every** `python` process on the machine,
-> not only this app. Use it with care if other Python services are running.
+If you forgot or broke the MySQL root password, reset it step by step
+(replace `NEW_PASSWORD` with your own value):
+
+1. Stop MySQL and clean up stale socket and PID files:
+
+```bash
+sudo systemctl stop mysql
+sudo pkill -9 mysqld; sudo pkill -9 mysqld_safe
+sleep 2
+sudo rm -f /var/run/mysqld/mysqld.sock /var/lib/mysql/*.pid
+```
+
+2. Recreate the socket directory with correct ownership:
+
+```bash
+sudo mkdir -p /var/run/mysqld
+sudo chown -R mysql:mysql /var/run/mysqld
+sudo chmod -R 755 /var/run/mysqld
+```
+
+3. Start MySQL in safe mode (no privileges check, no networking):
+
+```bash
+sudo mysqld_safe --skip-grant-tables --skip-networking &
+sleep 2
+```
+
+Wait until the socket and the process are alive:
+
+```bash
+ls /var/run/mysqld/mysqld.sock && pgrep -x mysqld
+```
+
+4. Open the MySQL console and reset the password to empty:
+
+```bash
+sudo mysql -u root
+```
+
+```sql
+FLUSH PRIVILEGES;
+USE mysql;
+UPDATE user SET authentication_string='' WHERE User='root';
+UPDATE user SET plugin='mysql_native_password' WHERE User='root';
+FLUSH PRIVILEGES;
+```
+
+Exit with `quit;`.
+
+5. Stop the safe-mode server and start it normally:
+
+```bash
+sudo pkill mysqld; sudo pkill mysqld_safe
+sleep 3
+sudo systemctl start mysql
+```
+
+Wait until the server is up:
+
+```bash
+ls /var/run/mysqld/mysqld.sock && pgrep -x mysqld
+```
+
+6. Now set the real password on the running server:
+
+```bash
+sudo mysql -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'NEW_PASSWORD';"
+```
+
+7. Check that the login works:
+
+```bash
+mysql -u root -p"NEW_PASSWORD" -e "SELECT 'Пароль изменён, вход работает';"
+```
+
+### Useful commands
+
+Start the app again after reboot or stop (production mode, port 8000):
+
+```bash
+export SECRET_KEY='<your-secret-key>'
+export PORT=8000
+export FLASK_ENV=production
+./venv/bin/python app.py
+```
+
+Stop the app — terminate all running Python processes:
+
+```bash
+pgrep -f python     # see what is running
+pkill -f python     # stop everything
+```
+
+> ⚠️ **Note:** `pkill -f python` terminates **every** `python` process on the
+> machine, not only this app. Use it with care if other Python services are
+> running. To stop only this app, kill its PID:
+> `pkill -f 'venv/bin/python.*app.py'`
 
 ### Configuration
 
-| Setting       | Where to change                     | Default      |
-|---------------|-------------------------------------|--------------|
-| DB password   | `modules/connect.py`, `modules/migration.py` | `'password'` |
-| Port          | `PORT` env var / scripts            | `8000`       |
-| Public IP     | `PUBLIC_IP` in `first_install.sh`   | your server  |
+| Setting       | Where to change                                | Default      |
+|---------------|------------------------------------------------|--------------|
+| DB password   | `modules/connect.py`, `modules/migration.py`   | `'password'` |
+| Port          | `PORT` environment variable                    | `8000`       |
+| SECRET_KEY    | `SECRET_KEY` environment variable              | set your own |
+| Public IP     | shown in the console on first run              | your server  |
 
 The app runs in production mode (`FLASK_ENV=production`) and listens on `0.0.0.0`,
 so it is reachable from other devices on the network. Logs are written to `app.log`.
@@ -168,9 +272,18 @@ so it is reachable from other devices on the network. Logs are written to `app.l
   sudo apt update && sudo apt install python3-venv python3-pip
   rm -rf venv && python3 -m venv --clear venv
   ```
-- **Port not listening after 30 seconds** — check the first lines of `app.log`.
-- **MySQL socket errors** — the reset script handles stale `mysqld.sock` and PID
-  files automatically; make sure you run it with `sudo`.
+- **Port not listening** — check the first lines of `app.log`:
+  ```bash
+  tail -20 app.log
+  ```
+- **MySQL socket errors** — during a password reset, remove stale `mysqld.sock`
+  and PID files first (see step 1 of the reset procedure) and run the commands
+  with `sudo`.
+- **Port is busy (`Address already in use`)** — find and stop the old process:
+  ```bash
+  ss -tlnp | grep 8000
+  pkill -f 'venv/bin/python.*app.py'
+  ```
 
 ---
 
@@ -184,16 +297,19 @@ so it is reachable from other devices on the network. Logs are written to `app.l
 - [Требования](#требования)
 - [Установка и запуск в Windows](#установка-и-запуск-в-windows)
 - [Установка и запуск в Ubuntu](#установка-и-запуск-в-ubuntu)
-- [Описание скриптов](#описание-скриптов)
+- [Сброс пароля root в MySQL](#сброс-пароля-root-в-mysql)
+- [Полезные команды](#полезные-команды)
 - [Настройка](#настройка)
 - [Решение проблем](#решение-проблем)
 
 ### О проекте
 
 Проект будет интересен тем, кому под рукой нужен удобный wiki (заметки).
-Приложение работает как локальный или сетевой веб-сервис: первый запуск сам создаёт
-виртуальное окружение, ставит зависимости, применяет миграции базы данных и стартует
-сервер — всё в одном скрипте.
+Приложение работает как локальный или сетевой веб-сервис.
+
+В репозитории **нет готовых скриптов запуска** — все шаги установки и запуска
+описаны ниже обычными командами. Выполняйте их по порядку, и приложение
+поднимется.
 
 ### Технологии
 
@@ -213,10 +329,6 @@ wiki-project/
 ├── modules/
 │   ├── connect.py          # Настройки подключения к БД
 │   └── migration.py        # Скрипт миграции базы данных
-├── first_install.sh        # Первичная установка и запуск (Ubuntu)
-├── start_app.sh            # Обычный запуск (Ubuntu)
-├── mysql_reset_pass.sh     # Сброс пароля root в MySQL (Ubuntu)
-├── kill_python.sh          # Остановка всех Python-процессов
 └── app.log                 # Лог приложения (создаётся при запуске)
 ```
 
@@ -239,19 +351,29 @@ cd wiki-project/
 
 3. В файлах `modules/connect.py` и `modules/migration.py` меняем пароль
    на свой от базы данных (`'password'`).
-4. Запускаем скрипт первичной установки:
+4. Создаём виртуальное окружение и ставим зависимости:
 
 ```powershell
-.\first_run.ps1
+python -m venv venv
+.\venv\Scripts\python -m pip install --upgrade pip
+.\venv\Scripts\pip install -r requirements.txt
 ```
 
-5. Готово — приложение открылось в браузере и готово к работе.
-
-Для обычного запуска используйте:
+5. Запускаем миграции базы данных:
 
 ```powershell
-.\start.ps1
+.\venv\Scripts\python modules\migration.py
 ```
+
+6. Запускаем приложение в production-режиме:
+
+```powershell
+$env:PORT = 8000
+$env:FLASK_ENV = "production"
+.\venv\Scripts\python app.py
+```
+
+7. Готово — приложение доступно по адресу `http://127.0.0.1:8000/`.
 
 ### Установка и запуск в Ubuntu
 
@@ -269,57 +391,152 @@ git clone https://github.com/savinsyu/wiki-project.git
 cd wiki-project/
 ```
 
-3. Делаем скрипты исполняемыми:
+3. Создаём виртуальное окружение и ставим зависимости:
 
 ```bash
-chmod +x *.sh
+python3 -m venv venv
+./venv/bin/python -m pip install --upgrade pip
+./venv/bin/pip install -r requirements.txt
 ```
 
-4. Выполняем сброс пароля root в MySQL:
+4. Запускаем миграции базы данных:
 
 ```bash
-./mysql_reset_pass.sh
+./venv/bin/python modules/migration.py
 ```
 
 5. В файлах `modules/connect.py` и `modules/migration.py` меняем пароль
    на свой от базы данных (`'password'`).
 
-6. Выполняем первичную установку:
+6. Запускаем приложение (production-режим, порт 8000):
 
 ```bash
-./first_install.sh
+export PYTHONIOENCODING=utf-8
+export PYTHONUNBUFFERED=1
+export PORT=8000
+export FLASK_ENV=production
+./venv/bin/python -u app.py > app.log 2>&1 &
 ```
 
-Скрипт создаст виртуальное окружение, установит зависимости, запустит миграции
-и стартует приложение. Когда сервер поднимется, в консоли появятся локальная
-и публичная ссылки.
-
-Для обычного запуска используйте:
+7. Убеждаемся, что порт слушается и процесс жив:
 
 ```bash
-./start_app.sh
+ss -tln | grep 8000
+tail -20 app.log
 ```
 
-### Описание скриптов
+8. Готово — приложение доступно по адресу `http://127.0.0.1:8000/`
+   (с других устройств: `http://<ip-вашего-сервера>:8000/`).
 
-| Скрипт                 | Назначение                                                                 |
-|------------------------|----------------------------------------------------------------------------|
-| `first_install.sh`     | Создаёт `venv`, ставит зависимости, запускает миграции и стартует приложение |
-| `start_app.sh`         | Запускает приложение в production-режиме на порту **8000**                 |
-| `mysql_reset_pass.sh`  | Безопасно сбрасывает пароль root в MySQL (запрашивает его дважды)          |
-| `kill_python.sh`       | Останавливает все запущенные Python-процессы                               |
+### Сброс пароля root в MySQL
 
-> ⚠️ **Внимание:** `kill_python.sh` завершает **все** процессы `python` на машине,
-> а не только это приложение. Будьте осторожны, если на сервере работают другие
-> Python-сервисы.
+Если пароль root от MySQL забыт или сломан, сбросьте его по шагам
+(подставьте вместо `NEW_PASSWORD` свой пароль):
+
+1. Останавливаем MySQL и убираем устаревшие сокет и PID-файлы:
+
+```bash
+sudo systemctl stop mysql
+sudo pkill -9 mysqld; sudo pkill -9 mysqld_safe
+sleep 2
+sudo rm -f /var/run/mysqld/mysqld.sock /var/lib/mysql/*.pid
+```
+
+2. Пересоздаём каталог сокета с правильными правами:
+
+```bash
+sudo mkdir -p /var/run/mysqld
+sudo chown -R mysql:mysql /var/run/mysqld
+sudo chmod -R 755 /var/run/mysqld
+```
+
+3. Запускаем MySQL в safe-режиме (без проверки привилегий и без сети):
+
+```bash
+sudo mysqld_safe --skip-grant-tables --skip-networking &
+sleep 2
+```
+
+Ждём, пока сокет и процесс реально живы:
+
+```bash
+ls /var/run/mysqld/mysqld.sock && pgrep -x mysqld
+```
+
+4. Открываем консоль MySQL и обнуляем пароль:
+
+```bash
+sudo mysql -u root
+```
+
+```sql
+FLUSH PRIVILEGES;
+USE mysql;
+UPDATE user SET authentication_string='' WHERE User='root';
+UPDATE user SET plugin='mysql_native_password' WHERE User='root';
+FLUSH PRIVILEGES;
+```
+
+Выходим командой `quit;`.
+
+5. Останавливаем safe-режим и запускаем сервер штатно:
+
+```bash
+sudo pkill mysqld; sudo pkill mysqld_safe
+sleep 3
+sudo systemctl start mysql
+```
+
+Ждём, пока сервер поднимется:
+
+```bash
+ls /var/run/mysqld/mysqld.sock && pgrep -x mysqld
+```
+
+6. Теперь задаём реальный пароль на живом сервере:
+
+```bash
+sudo mysql -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'NEW_PASSWORD';"
+```
+
+7. Проверяем, что вход работает:
+
+```bash
+mysql -u root -p"NEW_PASSWORD" -e "SELECT 'Пароль изменён, вход работает';"
+```
+
+### Полезные команды
+
+Повторный запуск приложения после перезагрузки или остановки
+(production-режим, порт 8000):
+
+```bash
+export SECRET_KEY='<ваш-секретный-ключ>'
+export PORT=8000
+export FLASK_ENV=production
+./venv/bin/python app.py
+```
+
+Остановка приложения — завершение всех Python-процессов:
+
+```bash
+pgrep -f python     # посмотреть, что запущено
+pkill -f python     # остановить всё
+```
+
+> ⚠️ **Внимание:** `pkill -f python` завершает **все** процессы `python` на
+> машине, а не только это приложение. Будьте осторожны, если на сервере
+> работают другие Python-сервисы. Чтобы остановить только это приложение:
+> `pkill -f 'venv/bin/python.*app.py'`
 
 ### Настройка
 
 | Параметр         | Где изменить                                  | По умолчанию |
 |------------------|-----------------------------------------------|--------------|
 | Пароль от БД     | `modules/connect.py`, `modules/migration.py`  | `'password'` |
-| Порт             | переменная `PORT` / скрипты                   | `8000`       |
-| Публичный IP     | `PUBLIC_IP` в `first_install.sh`              | ваш сервер   |
+| Порт             | переменная окружения `PORT`                   | `8000`       |
+| SECRET_KEY       | переменная окружения `SECRET_KEY`             | задайте свой |
+| Публичный IP     | выводится в консоли при первом запуске        | ваш сервер   |
 
 Приложение работает в production-режиме (`FLASK_ENV=production`) и слушает `0.0.0.0`,
 поэтому доступно с других устройств в сети. Логи пишутся в `app.log`.
@@ -331,9 +548,18 @@ chmod +x *.sh
   sudo apt update && sudo apt install python3-venv python3-pip
   rm -rf venv && python3 -m venv --clear venv
   ```
-- **Порт не слушается через 30 секунд** — посмотрите первые строки файла `app.log`.
-- **Ошибки сокета MySQL** — скрипт сброса сам удаляет устаревшие `mysqld.sock`
-  и PID-файлы; убедитесь, что запускаете его через `sudo`.
+- **Порт не слушается** — посмотрите первые строки файла `app.log`:
+  ```bash
+  tail -20 app.log
+  ```
+- **Ошибки сокета MySQL** — при сбросе пароля сначала удалите устаревшие
+  `mysqld.sock` и PID-файлы (шаг 1 процедуры сброса), а команды выполняйте
+  через `sudo`.
+- **Порт занят (`Address already in use`)** — найдите и остановите старый процесс:
+  ```bash
+  ss -tlnp | grep 8000
+  pkill -f 'venv/bin/python.*app.py'
+  ```
 
 ---
 
