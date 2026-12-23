@@ -26,7 +26,7 @@ graph TD
     subgraph Host["Хост Ubuntu"]
         MySQLDB
     end
-
+```
 
 > 🌐 [English](#-english) · [Русский](#-русский)
 
