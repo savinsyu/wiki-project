@@ -8,6 +8,26 @@
 A simple and handy self-hosted **wiki / note-taking app** built with **Flask** and **MySQL**.
 Keep your notes organized and available from anywhere.
 
+## Архитектура
+## Architecture
+
+```mermaid
+graph TD
+    Client[Клиент / Браузер] -->|HTTP| Nginx
+    Nginx -->|HTTP proxy_pass| FlaskApp[Flask-приложение<br/>(в Docker-контейнере)]
+    FlaskApp -->|SQL| MySQLDB[(MySQL<br/>на хосте Ubuntu)]
+    
+    subgraph "Docker-окружение"
+        direction TB
+        Nginx[Nginx (в Docker)]
+        FlaskApp
+    end
+    
+    subgraph "Хост Ubuntu"
+        MySQLDB
+    end
+
+
 > 🌐 [English](#-english) · [Русский](#-русский)
 
 ---
