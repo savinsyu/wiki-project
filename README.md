@@ -42,6 +42,7 @@ graph TD
 - [Requirements](#requirements)
 - [Installation on Windows](#installation-on-windows)
 - [Installation on Ubuntu](#installation-on-ubuntu)
+- [Running with Docker](#running-with-docker)
 - [Resetting the MySQL root password](#resetting-the-mysql-root-password)
 - [Useful commands](#useful-commands)
 - [Configuration](#configuration)
@@ -172,6 +173,131 @@ tail -20 app.log
 
 8. Done — the app is available at `http://127.0.0.1:8000/`
    (from other devices: `http://<your-server-ip>:8000/`).
+
+### Running with Docker
+
+Instead of `venv`, the app can run in a Docker container. MySQL stays on the
+host, and the container connects to it via `host.docker.internal`.
+
+1. Create a `Dockerfile` in the project root:
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONIOENCODING=utf-8 \
+    PORT=8000 \
+    FLASK_ENV=production
+
+CMD ["python", "-u", "app.py"]
+```
+
+2. Add a `.dockerignore` so that `venv`, logs and Git service files
+   do not get into the image:
+
+```
+venv/
+app.log
+__pycache__/
+.git/
+.gitignore
+```
+
+3. Build the image:
+
+```bash
+sudo docker build -t wiki-app .
+```
+
+4. Run the container (MySQL stays on the host, the app reaches it
+   through `host.docker.internal`):
+
+```bash
+sudo docker run -d \
+    --name wiki-app \
+    --restart unless-stopped \
+    -p 127.0.0.1:8000:8000 \
+    --add-host host.docker.internal:host-gateway \
+    -e FLASK_ENV=production \
+    -e SECRET_KEY="SECRET_KEY" \
+    -e DB_HOST=host.docker.internal \
+    -e DB_USER=wiki_user \
+    -e DB_PASSWORD="DB_PASSWORD" \
+    -e DB_NAME=wiki-project \
+    wiki-app
+```
+
+5. Make sure the container is running and the app responds:
+
+```bash
+sudo docker ps
+sudo docker logs -f wiki-app
+```
+
+Then open `http://127.0.0.1:8000/`.
+
+6. Apply database migrations (once, on the first run):
+
+```bash
+sudo docker exec -it wiki-app python modules/migration.py
+```
+
+### Managing the container
+
+```bash
+sudo docker stop wiki-app       # stop
+sudo docker start wiki-app      # start again
+sudo docker restart wiki-app    # restart
+sudo docker logs -f wiki-app    # follow logs
+sudo docker rm -f wiki-app      # remove the container
+```
+
+### Notes
+
+- The container takes the database settings from environment variables
+  (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`), so `modules/connect.py`
+  should read them via `os.environ.get(...)` instead of hardcoding.
+  Replace `SECRET_KEY` and `DB_PASSWORD` with real values.
+- MySQL must accept connections from the Docker network: in
+  `/etc/mysql/mysql.conf.d/mysqld.cnf` set `bind-address = 0.0.0.0` and grant
+  access to `wiki_user` from the Docker subnet, for example:
+
+```sql
+CREATE USER 'wiki_user'@'%' IDENTIFIED BY 'DB_PASSWORD';
+GRANT ALL PRIVILEGES ON `wiki-project`.* TO 'wiki_user'@'%';
+FLUSH PRIVILEGES;
+```
+
+- It is safer not to keep real secrets in the command line — pass them
+  via an env file instead:
+
+```bash
+sudo docker run -d --name wiki-app --restart unless-stopped \
+    -p 127.0.0.1:8000:8000 \
+    --add-host host.docker.internal:host-gateway \
+    --env-file .env \
+    wiki-app
+```
+
+with `.env`:
+
+```
+FLASK_ENV=production
+SECRET_KEY=<your-secret-key>
+DB_HOST=host.docker.internal
+DB_USER=wiki_user
+DB_PASSWORD=<your-db-password>
+DB_NAME=wiki-project
+```
 
 ### Resetting the MySQL root password
 
@@ -317,6 +443,7 @@ so it is reachable from other devices on the network. Logs are written to `app.l
 - [Требования](#требования)
 - [Установка и запуск в Windows](#установка-и-запуск-в-windows)
 - [Установка и запуск в Ubuntu](#установка-и-запуск-в-ubuntu)
+- [Запуск в Docker](#запуск-в-docker)
 - [Сброс пароля root в MySQL](#сброс-пароля-root-в-mysql)
 - [Полезные команды](#полезные-команды)
 - [Настройка](#настройка)
@@ -447,6 +574,131 @@ tail -20 app.log
 
 8. Готово — приложение доступно по адресу `http://127.0.0.1:8000/`
    (с других устройств: `http://<ip-вашего-сервера>:8000/`).
+
+### Запуск в Docker
+
+Вместо `venv` приложение можно поднять в Docker-контейнере. MySQL остаётся на
+хосте, а контейнер подключается к нему через `host.docker.internal`.
+
+1. Создайте в корне проекта `Dockerfile`:
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONIOENCODING=utf-8 \
+    PORT=8000 \
+    FLASK_ENV=production
+
+CMD ["python", "-u", "app.py"]
+```
+
+2. Добавьте `.dockerignore`, чтобы в образ не попали `venv`, логи и служебные
+   файлы Git:
+
+```
+venv/
+app.log
+__pycache__/
+.git/
+.gitignore
+```
+
+3. Соберите образ:
+
+```bash
+sudo docker build -t wiki-app .
+```
+
+4. Запустите контейнер (MySQL остаётся на хосте, приложение подключается
+   к нему через `host.docker.internal`):
+
+```bash
+sudo docker run -d \
+    --name wiki-app \
+    --restart unless-stopped \
+    -p 127.0.0.1:8000:8000 \
+    --add-host host.docker.internal:host-gateway \
+    -e FLASK_ENV=production \
+    -e SECRET_KEY="SECRET_KEY" \
+    -e DB_HOST=host.docker.internal \
+    -e DB_USER=wiki_user \
+    -e DB_PASSWORD="DB_PASSWORD" \
+    -e DB_NAME=wiki-project \
+    wiki-app
+```
+
+5. Убедитесь, что контейнер работает и приложение отвечает:
+
+```bash
+sudo docker ps
+sudo docker logs -f wiki-app
+```
+
+После этого откройте `http://127.0.0.1:8000/`.
+
+6. Примените миграции базы данных (один раз, при первом запуске):
+
+```bash
+sudo docker exec -it wiki-app python modules/migration.py
+```
+
+### Управление контейнером
+
+```bash
+sudo docker stop wiki-app       # остановить
+sudo docker start wiki-app      # запустить снова
+sudo docker restart wiki-app    # перезапустить
+sudo docker logs -f wiki-app    # следить за логами
+sudo docker rm -f wiki-app      # удалить контейнер
+```
+
+### Нюансы
+
+- Настройки базы данных контейнер берёт из переменных окружения
+  (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`), поэтому `modules/connect.py`
+  должен читать их через `os.environ.get(...)`, а не хранить жёстко.
+  Замените `SECRET_KEY` и `DB_PASSWORD` на реальные значения.
+- MySQL должен принимать подключения из Docker-сети: в
+  `/etc/mysql/mysql.conf.d/mysqld.cnf` укажите `bind-address = 0.0.0.0`
+  и дайте пользователю `wiki_user` доступ с Docker-подсети, например:
+
+```sql
+CREATE USER 'wiki_user'@'%' IDENTIFIED BY 'DB_PASSWORD';
+GRANT ALL PRIVILEGES ON `wiki-project`.* TO 'wiki_user'@'%';
+FLUSH PRIVILEGES;
+```
+
+- Реальные секреты лучше не держать в командной строке — удобнее и безопаснее
+  передавать их через env-файл:
+
+```bash
+sudo docker run -d --name wiki-app --restart unless-stopped \
+    -p 127.0.0.1:8000:8000 \
+    --add-host host.docker.internal:host-gateway \
+    --env-file .env \
+    wiki-app
+```
+
+содержимое `.env`:
+
+```
+FLASK_ENV=production
+SECRET_KEY=<ваш-секретный-ключ>
+DB_HOST=host.docker.internal
+DB_USER=wiki_user
+DB_PASSWORD=<пароль-от-бд>
+DB_NAME=wiki-project
+```
 
 ### Сброс пароля root в MySQL
 

@@ -5,7 +5,8 @@
 <div class="container mt-4">
     <!-- Блок: Заголовок и добавление -->
     <div class="card mb-3">
-        <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div
+            class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-3">
                 <span>Управление постами</span>
                 <span class="text-white-50 small">Посты (Всего записей: {{ posts_count }})</span>
@@ -16,55 +17,57 @@
         </div>
     </div>
 
+    {% include 'errors.html' %}
+    
     <!-- Фильтрация по категориям -->
     <div class="card mb-3">
         <div class="card-body p-2 bg-light">
-            <form method="GET" action="{{ url_for('posts.posts') }}" class="m-0 d-flex align-items-center gap-2 flex-wrap">
-                <label for="category_filter" class="me-2 mb-0 fw-bold text-secondary text-sm">Фильтр по категориям:</label>
+            <form method="GET" action="{{ url_for('posts.posts') }}"
+                class="m-0 d-flex align-items-center gap-2 flex-wrap">
+                <label for="category_filter" class="me-2 mb-0 fw-bold text-secondary text-sm">Фильтр по
+                    категориям:</label>
                 <select name="category_filter" id="category_filter"
-                        class="form-control form-control-sm border-secondary"
-                        style="max-width: 250px;" onchange="this.form.submit()">
+                    class="form-control form-control-sm border-secondary" style="max-width: 250px;"
+                    onchange="this.form.submit()">
                     <option value="">Все категории</option>
                     {% for cat in categories %}
-                        {% set cat_id = cat.id_category if cat is mapping else cat[0] %}
-                        {% set cat_name = cat.category_name if cat is mapping else cat[1] %}
-                        <option value="{{ cat_id }}" {% if cat_id == current_category %}selected{% endif %}>
-                            {{ cat_name }}
-                        </option>
+                    {% set cat_id = cat.id_category if cat is mapping else cat[0] %}
+                    {% set cat_name = cat.category_name if cat is mapping else cat[1] %}
+                    <option value="{{ cat_id }}" {% if cat_id==current_category %}selected{% endif %}>
+                        {{ cat_name }}
+                    </option>
                     {% endfor %}
                 </select>
                 {% if current_category %}
-                    <a href="{{ url_for('posts.posts') }}" class="btn btn-outline-danger btn-sm">Сбросить</a>
+                <a href="{{ url_for('posts.posts') }}" class="btn btn-outline-danger btn-sm">Сбросить</a>
                 {% endif %}
             </form>
         </div>
     </div>
-
-    {% include 'errors.html' %}
 
     <!-- Пагинация -->
     {% if total_pages > 1 %}
     <div class="card mb-3">
         <div class="card-body p-2 d-flex justify-content-center align-items-center flex-wrap gap-1 pagination-bar">
             {% if page > 1 %}
-                <a href="{{ url_for('posts.posts', page=page-1, category_filter=current_category) }}"
-                   class="btn btn-outline-secondary btn-sm">Предыдущая</a>
+            <a href="{{ url_for('posts.posts', page=page-1, category_filter=current_category) }}"
+                class="btn btn-outline-secondary btn-sm">Предыдущая</a>
             {% endif %}
 
             {% set window = 2 %}
             {% for p in range(1, total_pages + 1) %}
-                {% if p == 1 or p == total_pages or (p >= page - window and p <= page + window) %}
-                    <a href="{{ url_for('posts.posts', page=p, category_filter=current_category) }}"
-                       class="btn btn-sm {% if p == page %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ p }}</a>
+            {% if p == 1 or p == total_pages or (p >= page - window and p <= page + window) %} <a
+                href="{{ url_for('posts.posts', page=p, category_filter=current_category) }}"
+                class="btn btn-sm {% if p == page %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ p }}</a>
                 {% elif p == page - window - 1 or p == page + window + 1 %}
-                    <span class="px-1 text-muted">…</span>
+                <span class="px-1 text-muted">…</span>
                 {% endif %}
-            {% endfor %}
+                {% endfor %}
 
-            {% if page < total_pages %}
-                <a href="{{ url_for('posts.posts', page=page+1, category_filter=current_category) }}"
-                   class="btn btn-outline-secondary btn-sm">Следующая</a>
-            {% endif %}
+                {% if page < total_pages %} <a
+                    href="{{ url_for('posts.posts', page=page+1, category_filter=current_category) }}"
+                    class="btn btn-outline-secondary btn-sm">Следующая</a>
+                    {% endif %}
         </div>
     </div>
     {% endif %}
@@ -97,10 +100,13 @@
                     <div class="col-md-3 text-md-end">
                         {% set item_id = item.id_post if item is mapping else item[0] %}
                         <div class="d-flex justify-content-md-end gap-2 flex-wrap">
-                            <a href="{{ url_for('posts.post', id_post=item_id) }}" class="btn btn-outline-secondary btn-sm">Посмотреть</a>
+                            <a href="{{ url_for('posts.post', id_post=item_id) }}"
+                                class="btn btn-outline-secondary btn-sm">Посмотреть</a>
                             {% if current_user.is_authenticated and current_user.role == 'admin' %}
-                            <a href="{{ url_for('posts.edit_post', id_post=item_id) }}" class="btn btn-outline-secondary btn-sm">Редактировать</a>
-                            <form action="{{ url_for('posts.delete_post', id_post=item_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Вы уверены?');">
+                            <a href="{{ url_for('posts.edit_post', id_post=item_id) }}"
+                                class="btn btn-outline-secondary btn-sm">Редактировать</a>
+                            <form action="{{ url_for('posts.delete_post', id_post=item_id) }}" method="POST"
+                                class="d-inline" onsubmit="return confirm('Вы уверены?');">
                                 <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
                             </form>
                             {% endif %}

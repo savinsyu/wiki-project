@@ -1,3 +1,9 @@
 {% for category, message in get_flashed_messages(with_categories=True) %}
-<button type="button" class="btn btn-outline-{{category}} mb-3" disabled>{{ message }}</button>
+
+<div class="card mb-3">
+    <div class="card-header bg-dark text-white fw-bold">
+        {{ message }}
+    </div>
+</div>
+
 {% endfor %}

@@ -2,9 +2,8 @@
 {% block title %}Редактировать категорию{% endblock %} 
 
 {% block content %}
+{% include 'errors.html' %}
 <div class="container mt-4">
-    {% include 'errors.html' %}
-
     <form method="POST">
         <div class="card mb-3">
             <div class="card-header bg-dark text-white fw-bold">Редактировать название</div>

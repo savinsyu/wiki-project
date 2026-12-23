@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% block title %}Добавить пост{% endblock %}
-
 {% block content %}
-{% include 'errors.html' %}
+
 
 <div class="container mt-4">
     <form method="POST">
         <!-- Блок: Название поста -->
+        {% include 'errors.html' %}
         <div class="card mb-3">
             <div class="card-header bg-dark text-white fw-bold">
                 Добавить пост
