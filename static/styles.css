@@ -119,3 +119,54 @@ a {
 a:hover {
   text-decoration: underline;
 }
+
+/* ===== Мобильная адаптация ===== */
+
+/* Планшеты и крупные телефоны */
+@media (max-width: 768px) {
+  .card-body {
+    padding: 14px;
+  }
+  .card-header {
+    font-size: 18px;
+    padding: 12px 16px;
+  }
+  .navbar {
+    padding: 8px 12px;
+  }
+  .navbar-search {
+    width: 100%;
+    height: 42px; /* выше — удобнее попадать пальцем */
+  }
+  .navbar-btn {
+    height: 42px;
+    padding: 0 18px;
+  }
+}
+
+/* Телефоны */
+@media (max-width: 480px) {
+  body {
+    font-size: 15px;
+  }
+  /* Поиск и кнопки — столбиком на всю ширину */
+  .navbar-right {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .navbar-search,
+  .navbar-btn {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  /* Крупнее заголовки карточки */
+  .card-header {
+    font-size: 17px;
+  }
+  /* Удобные тап-зоны в пагинации */
+  .pagination-bar .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
