@@ -24,8 +24,15 @@ graph TD
     end
 
     subgraph Host["Хост Ubuntu"]
+        direction TB
         MySQLDB
+        Cron["cron<br/>(ночной бэкап)"]
+        Archive[("Каталог бэкапов<br/>/opt/backups")]
     end
+
+    Cron -->|"mysqldump"| MySQLDB
+    Cron -->|"архив *.sql.gz"| Archive
+    Archive -->|"загрузка rclone (WebDAV)"| MailCloud[("Облако Mail.ru")]
 ```
 
 > 🌐 [English](#-english) · [Русский](#-русский)
