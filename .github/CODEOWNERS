@@ -1,0 +1,37 @@
+# CODEOWNERS — правила владения кодом
+# Подробнее: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Порядок важен: последнее совпадение имеет приоритет.
+# Замените @your-username на свой GitHub-аккаунт и добавьте соавторов при необходимости.
+
+# Владелец по умолчанию — всё, не покрытое правилами ниже
+*                       @your-username
+
+# --- Приложение Flask ---
+/app/                   @your-username
+/tests/                 @your-username
+/requirements*.txt      @your-username
+
+# --- Работа с БД ---
+/migrations/            @your-username
+/docker/mysql/          @your-username
+/docker-compose.yml     @your-username
+
+# --- Инфраструктура и деплой ---
+/docker/nginx/          @your-username
+/deploy/                @your-username
+/scripts/               @your-username
+
+# --- Резервное копирование: критические файлы ---
+# Изменения требуют мержа только владельцем (обязательный review)
+/scripts/backup/        @your-username
+/etc/wiki-backup/       @your-username
+
+# --- Документация ---
+/README.md              @your-username
+/CONTRIBUTING.md        @your-username
+/docs/                  @your-username
+/wiki/                  @your-username
+
+# --- CI/CD ---
+/.github/workflows/     @your-username
