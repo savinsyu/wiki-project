@@ -54,6 +54,7 @@ graph TD
 - [Useful commands](#useful-commands)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
+- [DevOps practices](#devops-practices)
 
 ### About
 
@@ -438,6 +439,16 @@ so it is reachable from other devices on the network. Logs are written to `app.l
   pkill -f 'venv/bin/python.*app.py'
   ```
 
+
+### DevOps practices
+
+- Automated MySQL backup: bash script with dump integrity checks (`gzip -t`, `CREATE TABLE` presence)
+- Backup rotation by age (7 days) with storage in a remote location
+- Watchdog script: monitors backup freshness (last 24 hours)
+- Logging: `/var/log/db-backup.log`, `/var/log/backup-watchdog.log`
+- Docker, Nginx as a reverse proxy
+- Auto-install scripts: `first_install.sh`, `start_app.sh` (Ubuntu), `start.ps1` (Windows)
+
 ---
 
 ## 🇷🇺 Русский
@@ -455,6 +466,7 @@ so it is reachable from other devices on the network. Logs are written to `app.l
 - [Полезные команды](#полезные-команды)
 - [Настройка](#настройка)
 - [Решение проблем](#решение-проблем)
+- [DevOps-составляющая](#devops-составляющая)
 
 ### О проекте
 
@@ -839,6 +851,16 @@ pkill -f python     # остановить всё
   ss -tlnp | grep 8000
   pkill -f 'venv/bin/python.*app.py'
   ```
+
+
+### DevOps-составляющая
+
+- Бэкап MySQL: bash-скрипт с проверкой целостности дампа (`gzip -t`, проверка `CREATE TABLE`)
+- Ротация бэкапов по возрасту (7 дней) и хранение в удалённом хранилище
+- Watchdog-скрипт: контроль свежести бэкапов (последние 24 часа)
+- Логирование: `/var/log/db-backup.log`, `/var/log/backup-watchdog.log`
+- Docker, Nginx как обратный прокси
+- Скрипты автоустановки: `first_install.sh`, `start_app.sh` (Ubuntu), `start.ps1` (Windows)
 
 ---
 
