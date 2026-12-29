@@ -1,0 +1,36 @@
+services:
+  wiki-app:
+    build: .
+    image: wiki-app
+    container_name: wiki-app
+    restart: unless-stopped
+    ports:
+      - "443:443"    # HTTPS напрямую по IP (как было)
+      - "8000:8000"  # HTTP для ngrok: ngrok http 8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: ${SECRET_KEY:-SECRET}
+      DB_HOST: host.docker.internal
+      DB_USER: wiki_user
+      DB_PASSWORD: ${DB_PASSWORD:-SECRET}
+      DB_NAME: wiki-project
+    volumes:
+      - ./certs/46.253.132.7+2.pem:/certs/server.crt:ro
+      - ./certs/46.253.132.7+2-key.pem:/certs/server.key:ro
+    command:
+      - gunicorn
+      - -w
+      - "2"
+      - -b
+      - 0.0.0.0:443
+      - --certfile
+      - /certs/server.crt
+      - --keyfile
+      - /certs/server.key
+      - -b
+      - 0.0.0.0:8000
+      - --forwarded-allow-ips
+      - "*"
+      - app:app
