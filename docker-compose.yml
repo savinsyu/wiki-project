@@ -4,8 +4,9 @@ services:
     image: wiki-app
     container_name: wiki-app
     restart: unless-stopped
+    user: "0:0"
     ports:
-      - "443:443"    # HTTPS напрямую по IP (как было)
+      - "443:443"    # HTTPS напрямую по IP
       - "8000:8000"  # HTTP для ngrok: ngrok http 8000
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -17,8 +18,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-SECRET}
       DB_NAME: wiki-project
     volumes:
-      - ./certs/46.253.132.7+2.pem:/certs/server.crt:ro
-      - ./certs/46.253.132.7+2-key.pem:/certs/server.key:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     command:
       - gunicorn
       - -w
@@ -26,9 +26,9 @@ services:
       - -b
       - 0.0.0.0:443
       - --certfile
-      - /certs/server.crt
+      - /etc/letsencrypt/live/46.253.132.7.sslip.io/fullchain.pem
       - --keyfile
-      - /certs/server.key
+      - /etc/letsencrypt/live/46.253.132.7.sslip.io/privkey.pem
       - -b
       - 0.0.0.0:8000
       - --forwarded-allow-ips
